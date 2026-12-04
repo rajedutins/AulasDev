@@ -53,7 +53,7 @@ function clearReport() {
 
 function draw() {
   let position = 0;
-  $('team').innerHTML = table(['Nome', 'Sexo', 'Jornada', 'Almoço', 'Horas por dia', 'Rodízio', 'Ação'], team.map((person, index) =>
+  $('team').innerHTML = table(['Nome', 'Sexo', 'Jornada', 'Intervalo', 'Horas por dia', 'Rodízio', 'Ação'], team.map((person, index) =>
     `<tr><td>${esc(person.name)}</td><td>${person.sex}</td><td>${person.weekday.label}</td>
       <td>${person.lunch}</td><td>${fmt(person.weekday.minutes)}</td>
       <td>${person.saturday ? `${++position}º` : 'Sem horário aos sábados'}</td>
@@ -67,10 +67,10 @@ function calculateShift() {
   const [start, lunchStart, lunchEnd] = timeFields.map(field => Number($(field).value));
   if (!start || !lunchStart || !lunchEnd) return {};
   if (!(start < lunchStart && lunchStart < lunchEnd)) {
-    return { error: 'Selecione os horários em ordem crescente, da entrada ao retorno do almoço.' };
+    return { error: 'Selecione os horários em ordem crescente, da entrada ao retorno do intervalo.' };
   }
   if (lunchStart - start >= dailyMinutes) {
-    return { error: 'Antecipe a saída para almoço para que haja tempo de trabalho após o retorno.' };
+    return { error: 'Antecipe a saída para intervalo para que haja tempo de trabalho após o retorno.' };
   }
   const end = start + dailyMinutes + (lunchEnd - lunchStart);
   if (end > weekdayClosing) {

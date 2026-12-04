@@ -13,6 +13,8 @@ const modulo = (number, divisor) => ((number % divisor) + divisor) % divisor;
 const opening = 7 * 60;
 const weekdayClosing = 22 * 60;
 const saturdayClosing = 19 * 60;
+const saturdayMinutes = 8 * 60;
+const saturdayLabel = 'TRABALHA';
 const dailyMinutes = 8 * 60 + 24;
 const timeFields = ['entrada', 'saida-almoco', 'retorno-almoco'];
 
@@ -88,7 +90,7 @@ function addPerson() {
   const weekday = makeShift(ranges);
   const saturdayRanges = ranges.map(([from, to]) => [from, Math.min(to, saturdayClosing)])
     .filter(([from, to]) => from < to);
-  const saturday = saturdayRanges.length ? makeShift(saturdayRanges) : null;
+  const saturday = saturdayRanges.length ? { ranges: saturdayRanges, minutes: saturdayMinutes } : null;
   const lunch = `${time(ranges[0][1])} às ${time(ranges[1][0])}`;
   team.push({ name, sex, weekday, saturday, lunch });
   $('add').reset();
@@ -220,8 +222,8 @@ function calendarTables(days) {
           minutes += shift.minutes;
         }
         const style = holiday ? 'H' : !shift ? 'F' : date.getUTCDay() === 6 ? 'S' : 'shift';
-        const label = shift ? shift.label : holiday ? 'FERIADO' : 'FOLGA';
-        const detail = shift ? shiftDetails(shift) : holiday || label;
+        const label = shift ? (style === 'S' ? saturdayLabel : shift.label) : holiday ? 'FERIADO' : 'FOLGA';
+        const detail = style === 'shift' ? shiftDetails(shift) : holiday || label;
         return `<td class="${style}" title="${esc(detail)}">${label}</td>`;
       });
       return `<tr><td>${esc(person.name)}</td>${cells.join('')}<td>${daysWorked}</td><td>${fmt(minutes)}</td></tr>`;
@@ -259,7 +261,11 @@ function exportCSV({ days, worked, totals }) {
     ['Colaborador', ...days.map(day => dateKey(day.date)), 'Dias', 'Horas'],
     ...team.map((person, index) => [
       /^[=+@-]/.test(person.name) ? "'" + person.name : person.name,
-      ...days.map(day => day.shifts[index] ? shiftDetails(day.shifts[index]) : day.holiday ? 'FERIADO' : 'FOLGA'),
+      ...days.map(({ date, shifts, holiday }) => {
+        const shift = shifts[index];
+        if (!shift) return holiday ? 'FERIADO' : 'FOLGA';
+        return date.getUTCDay() === 6 ? saturdayLabel : shiftDetails(shift);
+      }),
       worked[index], fmt(totals[index])
     ])
   ];
@@ -279,7 +285,7 @@ function renderReport(report, settings) {
     const label = displayDate.format(date);
     if (holiday) return [`<tr><td>${label}</td><td>${esc(holiday)}</td><td>Fechado</td></tr>`];
     return shifts.flatMap((shift, index) => shift
-      ? [`<tr><td>${label}</td><td>${esc(team[index].name)}</td><td>${shiftDetails(shift)}</td></tr>`]
+      ? [`<tr><td>${label}</td><td>${esc(team[index].name)}</td><td>${saturdayLabel}</td></tr>`]
       : []);
   });
   const holidayRows = days.filter(day => day.holiday).map(({ date, holiday }) =>
@@ -321,7 +327,7 @@ function renderReport(report, settings) {
       ${calendarTables(days)}
     </section>
     <section><h2>Rodízio de sábados</h2>
-      ${saturdayRows.length ? table(['Data', 'Colaborador / Feriado', 'Horários de trabalho'], saturdayRows) : '<p>Nenhum sábado no período.</p>'}
+      ${saturdayRows.length ? table(['Data', 'Colaborador / Feriado', 'Situação'], saturdayRows) : '<p>Nenhum sábado no período.</p>'}
     </section>
     <section><h2>Feriados no período</h2>
       ${holidayRows.length ? table(['Data', 'Feriado'], holidayRows) : '<p>Nenhum feriado no período.</p>'}

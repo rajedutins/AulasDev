@@ -6,7 +6,7 @@
   <title>SIMULA JORNADA</title>
   <link rel="stylesheet" href="../css/simulador.css">
   <script defer src="../js/calendario.js"></script>
-  <script defer src="../js/simulador.js"></script>
+  <script defer src="../js/simulador.js?v=saida-automatica"></script>
 </head>
 <body>
   <header class="site-header">
@@ -23,7 +23,9 @@
         <label>Hora de entrada<select id="entrada" required></select></label>
         <label>Saída para almoço<select id="saida-almoco" required></select></label>
         <label>Retorno do almoço<select id="retorno-almoco" required></select></label>
-        <label>Saída da jornada<select id="saida" required></select></label>
+        <label for="saida">Saída da jornada (automática)
+          <output id="saida" for="entrada saida-almoco retorno-almoco">—</output>
+        </label>
         <button type="submit">Adicionar</button>
       </form>
       <p id="team-status" role="status"></p>

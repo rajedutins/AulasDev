@@ -11,6 +11,7 @@ h2 { font-size: 19px; }
 h3 { font-size: 16px; }
 label { display: grid; gap: 5px; font-weight: 600; }
 input, select, button { min-width: 0; padding: 10px; border: 1px solid #94a3b8; border-radius: 7px; font: inherit; }
+output { display: block; padding: 10px; border: 1px solid #94a3b8; border-radius: 7px; background: #eef4fa; }
 button { background: #174e83; border: 0; color: white; cursor: pointer; }
 button.secondary { background: #475569; }
 .fields, .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }

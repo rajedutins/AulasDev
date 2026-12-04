@@ -13,7 +13,8 @@ const modulo = (number, divisor) => ((number % divisor) + divisor) % divisor;
 const opening = 7 * 60;
 const weekdayClosing = 22 * 60;
 const saturdayClosing = 19 * 60;
-const timeFields = ['entrada', 'saida-almoco', 'retorno-almoco', 'saida'];
+const dailyMinutes = 8 * 60 + 24;
+const timeFields = ['entrada', 'saida-almoco', 'retorno-almoco'];
 
 const timeOptions = ['<option value="">Selecione</option>'];
 for (let minute = opening; minute <= weekdayClosing; minute += 30) {
@@ -60,27 +61,36 @@ function draw() {
   clearReport();
 }
 
+function calculateShift() {
+  const [start, lunchStart, lunchEnd] = timeFields.map(field => Number($(field).value));
+  if (!start || !lunchStart || !lunchEnd) return {};
+  if (!(start < lunchStart && lunchStart < lunchEnd)) {
+    return { error: 'Selecione os horários em ordem crescente, da entrada ao retorno do almoço.' };
+  }
+  if (lunchStart - start >= dailyMinutes) {
+    return { error: 'Antecipe a saída para almoço para que haja tempo de trabalho após o retorno.' };
+  }
+  const end = start + dailyMinutes + (lunchEnd - lunchStart);
+  if (end > weekdayClosing) {
+    return { error: 'A saída calculada ultrapassa as 22:00. Ajuste a entrada ou o intervalo para completar 8h24.' };
+  }
+  return { end, ranges: [[start, lunchStart], [lunchEnd, end]] };
+}
+
 function addPerson() {
   const name = $('nome').value.trim();
   const sex = $('sexo').value;
-  const [start, lunchStart, lunchEnd, end] = timeFields.map(field => Number($(field).value));
-  const error = !name || !sex || !start || !lunchStart || !lunchEnd || !end
-    ? 'Preencha o nome, o sexo e os quatro horários.'
-    : '';
-  if (error || !(start < lunchStart && lunchStart < lunchEnd && lunchEnd < end)) {
-    $('team-status').textContent = error || 'Selecione horários em ordem crescente, da entrada à saída.';
+  const { ranges, error } = calculateShift();
+  if (!name || !sex || !ranges) {
+    $('team-status').textContent = error || 'Preencha o nome, o sexo e os três horários.';
     return false;
   }
-  const ranges = [[start, lunchStart], [lunchEnd, end]];
   const weekday = makeShift(ranges);
-  if (weekday.minutes > 504) {
-    $('team-status').textContent = 'A jornada de trabalho, descontado o almoço, deve ter até 8h24.';
-    return false;
-  }
   const saturdayRanges = ranges.map(([from, to]) => [from, Math.min(to, saturdayClosing)])
     .filter(([from, to]) => from < to);
   const saturday = saturdayRanges.length ? makeShift(saturdayRanges) : null;
-  team.push({ name, sex, weekday, saturday, lunch: `${time(lunchStart)} às ${time(lunchEnd)}` });
+  const lunch = `${time(ranges[0][1])} às ${time(ranges[1][0])}`;
+  team.push({ name, sex, weekday, saturday, lunch });
   $('add').reset();
   $('team-status').textContent = '';
   draw();
@@ -90,6 +100,12 @@ function addPerson() {
 $('add').addEventListener('submit', event => {
   event.preventDefault();
   addPerson();
+});
+$('add').addEventListener('change', event => {
+  if (!timeFields.includes(event.target.id)) return;
+  const { end, error } = calculateShift();
+  $('saida').value = end ? time(end) : '—';
+  $('team-status').textContent = error || '';
 });
 $('team').addEventListener('click', event => {
   if (!event.target.matches('[data-remove]')) return;

@@ -19,9 +19,14 @@
       <h2>Equipe</h2>
       <form id="add" class="fields">
         <label>Nome do colaborador<input id="nome" required maxlength="100"></label>
-        <label>Turno<select id="turno"><option value="A">Manhã e tarde</option><option value="B">Tarde e noite</option></select></label>
+        <label>Sexo<select id="sexo" required><option value="">Selecione</option><option>MASCULINO</option><option>FEMININO</option></select></label>
+        <label>Hora de entrada<select id="entrada" required></select></label>
+        <label>Saída para almoço<select id="saida-almoco" required></select></label>
+        <label>Retorno do almoço<select id="retorno-almoco" required></select></label>
+        <label>Saída da jornada<select id="saida" required></select></label>
         <button type="submit">Adicionar</button>
       </form>
+      <p id="team-status" role="status"></p>
       <div id="team" class="scroll"></div>
     </section>
     <section class="setup">
@@ -30,12 +35,13 @@
         <label>Nome do time<input id="team-name" maxlength="100" placeholder="Equipe"></label>
         <label>Data inicial<input type="date" id="first" min="1900-01-01" max="2100-12-31" required></label>
         <label>Data final<input type="date" id="last" min="1900-01-01" max="2100-12-31" required></label>
-        <label>Jornada semanal<select id="hours"><option value="504">42 horas</option><option value="480">40 horas</option></select></label>
         <label>Mínimo simultâneo (seg–sex)<input id="min" type="number" min="1" max="999" value="1" required></label>
         <label>Colaboradores por sábado<input id="saturday-count" type="number" min="1" value="1" required></label>
         <label>Sábado de referência do rodízio<input id="anchor" type="date" min="1900-01-01" max="2100-12-31" value="2026-12-05" required></label>
         <button type="submit">Gerar escala</button>
       </form>
+      <p class="hint">Funcionamento de segunda a sexta, das 07:00 às 22:00, e aos sábados, das 07:00 às 19:00. Aos domingos, toda a equipe folga.</p>
+      <p class="hint">No sábado, o rodízio usa as horas da jornada individual que coincidem com o expediente. Quem trabalha no sábado recebe uma folga durante a semana.</p>
       <p class="hint">Mantenha a ordem de cadastro, a quantidade por sábado e a data de referência para preservar a sequência. Feriados fecham a operação. Pontos facultativos seguem o expediente normal.</p>
       <p class="hint">Calendário recorrente baseado nos feriados de São Luís. <a href="https://diariooficial.saoluis.ma.gov.br/portal/calendario">Consultar Diário Oficial</a></p>
     </section>

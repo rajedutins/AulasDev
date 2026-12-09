@@ -15,8 +15,10 @@ const weekdayClosing = 22 * 60;
 const saturdayClosing = 19 * 60;
 const saturdayMinutes = 8 * 60;
 const saturdayLabel = 'TRABALHA';
-const dailyMinutes = 8 * 60 + 24;
 const timeFields = ['entrada', 'saida-almoco', 'retorno-almoco'];
+const weeklyHoursField = $('weekly-hours');
+let weeklyHours = Number(weeklyHoursField.value);
+const formTimes = () => timeFields.map(field => Number($(field).value));
 
 const timeOptions = ['<option value="">Selecione</option>'];
 for (let minute = opening; minute <= weekdayClosing; minute += 30) {
@@ -63,8 +65,8 @@ function draw() {
   clearReport();
 }
 
-function calculateShift() {
-  const [start, lunchStart, lunchEnd] = timeFields.map(field => Number($(field).value));
+function calculateShift([start, lunchStart, lunchEnd], hours) {
+  const dailyMinutes = hours * 60 / 5;
   if (!start || !lunchStart || !lunchEnd) return {};
   if (!(start < lunchStart && lunchStart < lunchEnd)) {
     return { error: 'Selecione os horários em ordem crescente, da entrada ao retorno do intervalo.' };
@@ -74,25 +76,30 @@ function calculateShift() {
   }
   const end = start + dailyMinutes + (lunchEnd - lunchStart);
   if (end > weekdayClosing) {
-    return { error: 'A saída calculada ultrapassa as 22:00. Ajuste a entrada ou o intervalo para completar 8h24.' };
+    return { error: `A saída calculada ultrapassa as 22:00. Ajuste a entrada ou o intervalo para completar ${fmt(dailyMinutes)}.` };
   }
   return { end, ranges: [[start, lunchStart], [lunchEnd, end]] };
 }
 
-function addPerson() {
-  const name = $('nome').value.trim();
-  const sex = $('sexo').value;
-  const { ranges, error } = calculateShift();
-  if (!name || !sex || !ranges) {
-    $('team-status').textContent = error || 'Preencha o nome, o sexo e os três horários.';
-    return false;
-  }
+function personShifts(ranges) {
   const weekday = makeShift(ranges);
   const saturdayRanges = ranges.map(([from, to]) => [from, Math.min(to, saturdayClosing)])
     .filter(([from, to]) => from < to);
   const saturday = saturdayRanges.length ? { ranges: saturdayRanges, minutes: saturdayMinutes } : null;
   const lunch = `${time(ranges[0][1])} às ${time(ranges[1][0])}`;
-  team.push({ name, sex, weekday, saturday, lunch });
+  return { weekday, saturday, lunch };
+}
+
+function addPerson() {
+  const name = $('nome').value.trim();
+  const sex = $('sexo').value;
+  const times = formTimes();
+  const { ranges, error } = calculateShift(times, weeklyHours);
+  if (!name || !sex || !ranges) {
+    $('team-status').textContent = error || 'Preencha o nome, o sexo e os três horários.';
+    return false;
+  }
+  team.push({ name, sex, times, ...personShifts(ranges) });
   $('add').reset();
   $('team-status').textContent = '';
   draw();
@@ -103,11 +110,28 @@ $('add').addEventListener('submit', event => {
   event.preventDefault();
   addPerson();
 });
-$('add').addEventListener('change', event => {
-  if (!timeFields.includes(event.target.id)) return;
-  const { end, error } = calculateShift();
+function updateShiftPreview() {
+  const { end, error } = calculateShift(formTimes(), weeklyHours);
   $('saida').value = end ? time(end) : '—';
   $('team-status').textContent = error || '';
+}
+
+$('add').addEventListener('change', event => {
+  if (timeFields.includes(event.target.id)) updateShiftPreview();
+});
+weeklyHoursField.addEventListener('change', () => {
+  const selectedHours = Number(weeklyHoursField.value);
+  const shifts = team.map(person => calculateShift(person.times, selectedHours));
+  const invalidIndex = shifts.findIndex(shift => shift.error);
+  if (invalidIndex !== -1) {
+    weeklyHoursField.value = weeklyHours;
+    $('team-status').textContent = `${team[invalidIndex].name}: ${shifts[invalidIndex].error}`;
+    return;
+  }
+  weeklyHours = selectedHours;
+  team.forEach((person, index) => Object.assign(person, personShifts(shifts[index].ranges)));
+  updateShiftPreview();
+  draw();
 });
 $('team').addEventListener('click', event => {
   if (!event.target.matches('[data-remove]')) return;
@@ -302,6 +326,7 @@ function renderReport(report, settings) {
       <p class="report-title">SIMULA JORNADA · Relatório de escala</p>
       <h2>${esc(name)}</h2>
       <p>${displayDate.format(first)} a ${displayDate.format(last)} · São Luís, MA</p>
+      <p>Jornada semanal de referência: ${weeklyHours} horas</p>
       <p>Seg–sex 07:00–22:00 · Sáb 07:00–19:00 · Domingo fechado</p>
       <p>Mínimo simultâneo de ${minimum} de seg–sex · ${saturdayCount} aos sábados</p>
     </div>

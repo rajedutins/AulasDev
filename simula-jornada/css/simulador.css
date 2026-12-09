@@ -16,6 +16,7 @@ button { background: #174e83; border: 0; color: white; cursor: pointer; }
 button.secondary { background: #475569; }
 .fields, .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
 .fields > * { flex: 1 1 155px; }
+.weekly-hours { max-width: 220px; margin-bottom: 12px; }
 .hint { color: #475569; font-size: .9rem; }
 .scroll { overflow: auto; }
 table { border-collapse: collapse; width: 100%; }

@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="../css/simulador.css">
   <script defer src="../js/calendario.js"></script>
-  <script defer src="../js/simulador.js?v=intervalo"></script>
+  <script defer src="../js/simulador.js?v=carga-semanal"></script>
 </head>
 <body>
   <header class="site-header">
@@ -18,6 +18,12 @@
     <p class="usage-notice">Este simulador serve apenas de apoio para planejar a escala dos times. Não tem reflexo em sistemas internos. Sugere-se validar e conferir a jornada com o Departamento Pessoal (DP).</p>
     <section class="setup">
       <h2>Equipe</h2>
+      <label class="weekly-hours">Jornada semanal
+        <select id="weekly-hours">
+          <option value="40">40 horas</option>
+          <option value="42" selected>42 horas</option>
+        </select>
+      </label>
       <form id="add" class="fields">
         <label>Nome do colaborador<input id="nome" required maxlength="100"></label>
         <label>Sexo<select id="sexo" required><option value="">Selecione</option><option>MASCULINO</option><option>FEMININO</option></select></label>
@@ -25,7 +31,7 @@
         <label>Saída para intervalo<select id="saida-almoco" required></select></label>
         <label>Retorno do intervalo<select id="retorno-almoco" required></select></label>
         <label for="saida">Saída da jornada (automática)
-          <output id="saida" for="entrada saida-almoco retorno-almoco">—</output>
+          <output id="saida" for="weekly-hours entrada saida-almoco retorno-almoco">—</output>
         </label>
         <button type="submit">Adicionar</button>
       </form>

@@ -1,0 +1,77 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simula água</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf4f8;color:#102e49;font:16px system-ui;font-variant-numeric:tabular-nums}main{max-width:1080px;margin:auto;padding:4vh 18px}small{font-weight:750;color:#087b84;letter-spacing:2px}h1{font-size:clamp(25px,4vw,42px);letter-spacing:-.045em;margin:6px 0}p{margin:6px 0 20px;color:#476378;line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}article,nav{background:white;border-radius:20px;box-shadow:0 4px 20px #14395609;border:1px solid #dce7ef}article{padding:20px;min-width:0}header,footer,nav,label{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-weight:700;font-size:18px}b{color:var(--c)}svg{display:block;width:100%;margin:8px auto}footer{font-size:15px}strong{font-size:24px}progress{width:100%;accent-color:var(--c);height:13px}input{width:100%;accent-color:var(--c);cursor:pointer;margin:10px 0 0}label{font-size:14px;color:#476378;margin-top:14px;border-top:1px solid #e3edf1;padding-top:12px}nav{background:#102e49;color:white;margin-top:16px;padding:15px;flex-wrap:wrap;justify-content:center;gap:12px}button,select{font:inherit;font-weight:650;padding:11px 16px;border-radius:12px;background:#234761;color:white;border:0;cursor:pointer}button:hover{filter:brightness(1.15)}.start{background:#63e4cf;color:#082f41;min-width:145px}output{font-size:24px;font-weight:700;min-width:108px}aside{text-align:center;padding:16px 0 6px;font-weight:650}main>p:last-child{text-align:center;font-size:14px} @media(max-width:700px){main{padding:16px 8px}.grid{gap:6px}article{padding:8px;border-radius:12px}header,footer,label{flex-direction:column;font-size:13px;gap:3px}strong{font-size:18px}nav{gap:6px;padding:10px}button,select,.start{font-size:14px;min-width:0;padding:10px}output{font-size:17px;min-width:65px}p,aside{font-size:14px}}
+
+.tabs{display:flex;gap:6px;background:#dce8f0;border-radius:15px;padding:5px;width:fit-content;margin:20px auto 0}
+.tabs a{padding:10px 18px;text-decoration:none;color:#193e59;font-weight:700;border-radius:11px}
+.tabs a:hover{background:#fff}.tabs a[aria-current]{background:#102e49;color:white}
+</style><div role="navigation" aria-label="Simulações" class="tabs"><a href="index.html" aria-current="page">Simula água</a><a href="simula-wifi.html">Simula Wifi</a></div><main><small>EXPERIMENTO • HIDRÁULICA</small><h1>Qual balde enche primeiro?</h1><p>Duas caixas com 500 L cada. Dois baldes de 10 L. As torneiras abrem juntas e fecham quando o respectivo balde enche.</p>
+<div class="grid"></div>
+<nav><button id="go" class="start">▶ Iniciar</button><button id="reset">↻ Reiniciar</button><output>0,0 s</output><select aria-label="Velocidade da animação"><option value="1">1×</option><option value="2">2×</option><option value="5" selected>5×</option><option value="10">10×</option></select></nav>
+<aside aria-live="polite"></aside><p>Tempo (s) = 600 ÷ vazão (L/min) para 10 L. As vazões são exemplos constantes e ajustáveis. A medida de ¾″ sozinha não determina a vazão real, que também depende da pressão e da instalação.</p></main>
+<script>
+const $=s=>document.querySelector(s),fmt=(n,d=1)=>n.toFixed(d).replace('.',',')
+const panels=[0,1].map(i=>{
+let a=document.createElement('article'),c=i?'#007f74':'#175fc0',g=n=>'url(#'+n+i+')'
+a.style.setProperty('--c',c)
+a.innerHTML=`<header><span>${i?'B · Maior vazão':'A · Torneira ¾″'}</span><b></b></header>
+<svg viewBox="0 0 440 304" aria-label="Caixa elevada com torneira sobre um balde transparente">
+<defs>
+${Object.entries({tank:['#103c70','#328acf','#166bb3','#092f63'],metal:['#547589','#f7ffff','#9ab4c6','#436479'],water:['#62e5ff','#00a6e6','#007ed0'],glass:['#92b8cd','#fff','#cdeaf6','#8cb3ca']}).map(([k,v])=>`<linearGradient id="${k+i}" x2="${k=='water'?0:1}" y2="${k=='water'?1:0}">${v.map((x,j)=>`<stop offset="${j/(v.length-1)}" stop-color="${x}"/>`).join('')}</linearGradient>`).join('')}
+<clipPath id="clip${i}"><path d="M288 182L302 276Q350 292 398 276L412 182Z"/></clipPath></defs>
+<ellipse cx="216" cy="287" rx="209" ry="12" fill="#e3eef4"/>
+<path fill="#b7ccda" d="M45 176H227V286H199V206H73V286H45Z"/><rect x="17" y="174" width="238" height="21" rx="6" fill="#829fb4"/>
+<path d="M26 48L40 164Q43 182 136 182T232 164L246 48Z" fill="${g('tank')}"/>
+${[76,105,134,159].map((y,j)=>`<path d="M${30+j*3} ${y}Q136 ${y+21} ${242-j*3} ${y}" stroke="${g('tank')}" fill="none" stroke-width="12" stroke-linecap="round"/>`).join('')}
+<path d="M17 50Q18 18 136 16T255 50Q136 73 17 50" fill="${g('tank')}"/><ellipse cx="136" cy="18" rx="50" ry="8" fill="#154b87"/><path d="M20 49Q136 71 252 49" fill="none" stroke="#082f60" stroke-width="9" stroke-linecap="round"/>
+<rect x="71" y="80" width="130" height="61" rx="12" fill="#082d56"/><g text-anchor="middle" fill="white" font-family="system-ui"><text x="136" y="100" font-size="11" letter-spacing="2">NA CAIXA</text><text class="tank" x="136" y="127" font-size="23" font-weight="700"></text></g>
+<ellipse cx="350" cy="182" rx="62" ry="10" fill="#e1f4fc" stroke="#779cb3" stroke-width="2"/>
+<g clip-path="${g('clip')}"><rect x="285" y="172" width="130" height="116" fill="${g('glass')}" opacity=".4"/>
+<g class="pool"><rect x="285" width="130" height="120" fill="${g('water')}"/><ellipse cx="350" rx="62" ry="9" fill="#52d9ff"/></g>
+<g class="jet"><path fill="#18baf3" opacity=".84"/><path stroke="white" opacity=".7" stroke-width="3" stroke-dasharray="10 14"/><ellipse cx="350" rx="18" ry="4" fill="none" stroke="#fff" stroke-width="2"/></g></g>
+<g class="upper"><path fill="#18baf3" opacity=".84"/><path stroke="white" opacity=".7" stroke-width="3" stroke-dasharray="10 14"/></g>
+<path d="M288 182L302 276Q350 292 398 276L412 182M288 182Q350 202 412 182" stroke="#658ca4" stroke-width="2.5" fill="none"/>
+<path d="M302 195L312 266" stroke="white" opacity=".75" stroke-width="6"/>
+${[0,1,2,3,4].map(j=>`<path d="M${381-j*2} ${193+j*18}h14" stroke="#26516b" stroke-width="2"/>`).join('')}
+<path d="M291 196C267 298 433 298 409 196" stroke="#56778c" stroke-width="3" fill="none"/><rect x="329" y="267" width="42" height="10" rx="5" fill="#234660"/>
+<path d="M230 145H291V108H330Q350 108 350 130" stroke="#486376" stroke-width="${i?24:18}" fill="none"/><path d="M230 145H291V108H330Q350 108 350 130" stroke="#c3d9e4" stroke-width="${i?18:12}" fill="none"/>
+<rect x="226" y="127" width="18" height="36" rx="4" fill="${g('metal')}"/><rect x="284" y="81" width="14" height="38" fill="${g('metal')}"/><rect x="262" y="74" width="58" height="13" rx="6" fill="${c}"/><rect x="${i?334:339}" y="124" width="${i?32:22}" height="13" rx="3" fill="${g('metal')}"/>
+</svg><footer><strong></strong><b></b></footer><progress max="10" value="0" aria-label="Litros no balde"></progress><label>Vazão (L/min)<b></b></label><input aria-label="Vazão ${i?'B':'A'}" type="range" min="${i?21:5}" max="${i?100:60}" value="${i?40:20}">`
+$('.grid').append(a);return s=>a.querySelector(s)
+})
+let t=0,last=0,running=false,id,go=$('#go'),rates=()=>panels.map(p=>+p('input').value)
+function draw(){
+let [a,b]=rates(),end=600/a,first=600/b
+t=Math.min(t,end)
+if(t>=end)running=false
+go.textContent=running?'Ⅱ Pausar':t>=end?'▶ Repetir':t?'▶ Continuar':'▶ Iniciar'
+$('output').textContent=fmt(t)+' s'
+$('aside').textContent=(t>=first?'B encheu em '+fmt(first,2)+' s. Nesse instante, A tinha '+fmt(10*a/b,2)+' L. ':'')+'Com '+fmt(b/a,2)+'× a vazão, B leva '+fmt(100*(1-a/b))+'% menos tempo.'
+panels.forEach((p,i)=>{
+let q=i?b:a,d=600/q,full=t>=d,v=full?10:q*t/60,y=280-9.5*v,w=4+q*.13
+p('input').disabled=t>0||running
+p('header b').textContent=q+' L/min'
+p('label b').textContent=q
+p('.tank').textContent=fmt(500-v)+' L'
+p('strong').textContent=fmt(v)+' / 10 L'
+p('footer b').textContent=(full?'✓ ':'')+fmt(Math.min(t,d),2)+' s'
+p('progress').value=v
+p('.pool').style.display=v?'':'none'
+p('.pool').setAttribute('transform','translate(0 '+y+')')
+for(let [s,h,k] of [['.upper',136,182],['.jet',182,y]]){
+let el=p(s);el.style.display=running&&!full?'':'none'
+let width=z=>w*Math.sqrt(70/(z-66))
+el.children[0].setAttribute('d',`M${350-width(h)} ${h}H${350+width(h)}L${350+width(k)} ${k}H${350-width(k)}Z`)
+el.children[1].setAttribute('d',`M349 ${h}V${k}`)
+el.children[1].setAttribute('stroke-dashoffset',-t*105-h)
+if(el.children[2]){el.children[2].setAttribute('cy',y);el.children[2].setAttribute('rx',14+5*Math.sin(t*9))}
+}
+})
+}
+function frame(now){if(!running)return;t+=Math.max(0,now-last)*$('select').value/1000;last=now;draw();if(running)id=requestAnimationFrame(frame)}
+go.onclick=()=>{cancelAnimationFrame(id);if(t>=600/rates()[0])t=0;running=!running;last=performance.now();draw();if(running)id=requestAnimationFrame(frame)}
+$('#reset').onclick=()=>{cancelAnimationFrame(id);running=false;t=0;draw()}
+panels.forEach(p=>p('input').oninput=()=>{panels[1]('input').min=rates()[0]+1;draw()})
+draw()
+</script>
+</html>

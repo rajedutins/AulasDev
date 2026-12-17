@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simula Avião • Voo 013</title>
+<link rel="stylesheet" href="style.css">
+<canvas id="sky" aria-hidden="true"></canvas>
+<header><strong>✈ &nbsp; Simula Avião</strong><div><button id="sound" aria-pressed="true">🔊 Som</button> <button id="reset">↻ &nbsp; Reiniciar</button></div></header>
+<main>
+<section id="hangar">
+<small>VOO 013 &nbsp; / &nbsp; DESAFIO NAS NUVENS</small>
+<h1>Escolha seu avião</h1>
+<p>Apertem os cintos! Até as malas vão pular.</p>
+<div id="fleet"></div>
+</section>
+<section id="boarding" hidden>
+<small>02 &nbsp; / &nbsp; EMBARQUE</small>
+<h1 id="model"></h1>
+<div id="preview"></div>
+<form class="panel">
+<label for="count">Quantos passageiros vão embarcar?</label>
+<p id="hint"></p>
+<input id="count" type="number" min="1" required>
+<button class="go">Decolar &nbsp; →</button>
+</form>
+</section>
+<section id="flight" hidden>
+<div id="jet"></div>
+<div class="panel" aria-live="polite">
+<small id="manifest"></small>
+<h2 id="status"></h2>
+<p id="message"></p>
+<div id="controls">
+<div class="row"><label>Passageiros<input type="number" id="people" min="0" value="0"></label>
+<label>Malas<input type="number" id="bags" min="0" value="0"></label></div>
+<p id="weights"></p><button class="go" id="jump">Abrir a rampa ↓</button>
+</div>
+<button class="go" id="again" hidden>Novo voo ↻</button>
+</div>
+</section>
+</main>
+<script src="som.js"></script><script src="game.js"></script>
+</html>
+
